@@ -1,4 +1,6 @@
 import pygame
+import random
+import sys
 
 pygame.init()
 
@@ -15,8 +17,10 @@ scroll_speed = 3
 flying = False
 game_over = False
 pipe_gap = 150
-pipe_frequency = 1500
+pipe_frequency = 2000
 last_pipe = pygame.time.get_ticks() - pipe_frequency
+pipe_pass = False
+score = 0
 
 clock = pygame.time.Clock()
 fps = 60
@@ -58,7 +62,7 @@ class Bird(pygame.sprite.Sprite):
         else:
             self.image = pygame.transform.rotate(self.images[self.index], -180)
         
-        if flying == True:
+        if flying == True and game_over == False:
             self.velocity += 0.5
             if self.velocity > 8:
                 self.velocity = 8
@@ -79,7 +83,7 @@ class Pipes(pygame.sprite.Sprite):
             self.rect.topleft = [x,y + int(pipe_gap/2)]
     
     def update(self):
-        self.rect.x += scroll_speed
+        self.rect.x -= scroll_speed
         if self.rect.right < 0:
             self.kill()
         
@@ -109,11 +113,53 @@ while True:
         
         current_time = pygame.time.get_ticks()
         if current_time - last_pipe > pipe_frequency:
-            pass
+            pipe_height = random.randint(-100,100)
+            btm_pipe = Pipes(WIDTH, int(HEIGHT/2) + pipe_height, -1)
+            top_pipe = Pipes(WIDTH, int(HEIGHT/2) + pipe_height, 1)
+            pipe_group.add(btm_pipe)
+            pipe_group.add(top_pipe)
+            last_pipe = current_time
+
+        pipe_group.update()
+        
+        if len(pipe_group) > 0:
+            if bird_group.sprites()[0].rect.left > pipe_group.sprites()[0].rect.left and\
+            bird_group.sprites()[0].rect.right < pipe_group.sprites()[0].rect.right and pipe_pass == False:
+                pipe_pass = True
+            
+            if pipe_pass == True:
+                if bird_group.sprites()[0].rect.left > pipe_group.sprites()[0].rect.right:
+                    score+= 1
+                    pipe_pass = False
+        
+
+
+        if pygame.sprite.groupcollide(bird_group, pipe_group, False, False) or flappy_bird.rect.top < 0:
+            game_over = True
+    
+        
+        
+    if game_over == True:
+        game_over_font = pygame.font.SysFont("Times New Roman", 50)
+        game_over_text = game_over_font.render("GAME OVER", True, (255,255,255))
+        screen.blit(game_over_text, (WIDTH/2, HEIGHT/2))
+    
+
+
     
     #Display the Bird
     bird_group.draw(screen)
     bird_group.update()
+
+    pipe_group.draw(screen)
+
+    score_font = pygame.font.SysFont("Ariel", 30)
+    score_text = score_font.render(f"Score: {score}", True, (255,255,255))
+    screen.blit(score_text, (30, 30))
+
+
+
+
 
     if flappy_bird.rect.bottom >= 650:
         game_over = True
@@ -127,4 +173,3 @@ while True:
             flying = True
 
     pygame.display.update()
-
