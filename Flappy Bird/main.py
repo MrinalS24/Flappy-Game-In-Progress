@@ -86,8 +86,34 @@ class Pipes(pygame.sprite.Sprite):
         self.rect.x -= scroll_speed
         if self.rect.right < 0:
             self.kill()
+
+
+class Button():
+    def __init__(self, x, y):
+        self.image = pygame.image.load("images/restart.png")
+        self.rect = self.image.get_rect()
+        self.rect.topleft = (x,y)
+    
+    def update(self):
+        action = False
+        #Getting mouse position
+        pos = pygame.mouse.get_pos()
+        if self.rect.collidepoint(pos):
+            if pygame.mouse.get_pressed()[0] == 1:
+                action = True
         
-        
+        screen.blit(self.image, (self.rect.x, self.rect.y))
+
+        return action
+
+
+def restart():
+    global score
+    pipe_group.empty()
+    flappy_bird.rect.x = 100
+    flappy_bird.rect.y = 309
+    score = 0
+
 
 flappy_bird = Bird(100, 309)
 bird_group = pygame.sprite.Group()
@@ -95,8 +121,7 @@ bird_group.add(flappy_bird)
 
 pipe_group = pygame.sprite.Group()
 
-
-
+button = Button(420, 370)
 
 
 while True:
@@ -133,19 +158,9 @@ while True:
                     pipe_pass = False
         
 
-
         if pygame.sprite.groupcollide(bird_group, pipe_group, False, False) or flappy_bird.rect.top < 0:
             game_over = True
     
-        
-        
-    if game_over == True:
-        game_over_font = pygame.font.SysFont("Times New Roman", 50)
-        game_over_text = game_over_font.render("GAME OVER", True, (255,255,255))
-        screen.blit(game_over_text, (WIDTH/2, HEIGHT/2))
-    
-
-
     
     #Display the Bird
     bird_group.draw(screen)
@@ -153,12 +168,19 @@ while True:
 
     pipe_group.draw(screen)
 
+    if game_over == True:
+        game_over_font = pygame.font.SysFont("Times New Roman", 50)
+        game_over_text = game_over_font.render("GAME OVER", True, (255,255,255))
+        screen.blit(game_over_text, (WIDTH/2 - 125, HEIGHT/2 - 100))
+
+        if button.update():
+            game_over = False
+            flying = True
+            restart()
+
     score_font = pygame.font.SysFont("Ariel", 30)
     score_text = score_font.render(f"Score: {score}", True, (255,255,255))
     screen.blit(score_text, (30, 30))
-
-
-
 
 
     if flappy_bird.rect.bottom >= 650:
